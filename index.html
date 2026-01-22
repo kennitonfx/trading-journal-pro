@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+
+<!-- iOS support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trading Journal Pro">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Trading Journal Pro</title>
+
+
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--primary:#2563eb;--border:#e5e7eb;--text:#111827;--muted:#6b7280
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto;background:var(--bg);padding:12px;color:var(--text)}
+.page{max-width:950px;margin:auto;background:var(--card);padding:16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+h1{text-align:center;font-size:1.5rem;margin:10px 0}
+h2{margin-top:24px;font-size:1.1rem;border-left:4px solid var(--primary);padding-left:10px}
+label{font-size:.9rem;color:var(--muted)}
+input,textarea{width:100%;padding:10px;margin:6px 0 14px;border-radius:10px;border:1px solid var(--border)}
+textarea{resize:vertical}
+input[type=checkbox]{width:auto;transform:scale(1.15);margin-right:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{border:1px solid var(--border);padding:6px;text-align:center}
+table input{padding:6px;margin:0;font-size:.8rem}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+button{padding:8px 14px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-size:.85rem;cursor:pointer}
+button.secondary{background:#6b7280}
+button.danger{background:#dc2626}
+.reminder{margin-top:24px;padding:14px;background:#eff6ff;border-left:4px solid var(--primary);border-radius:10px;font-style:italic;text-align:center}
+.autosave{text-align:center;font-size:.8rem;color:var(--muted)}
+.hidden{display:none}
+@media(max-width:600px){h1{font-size:1.25rem}}
+</style>
+
+
+</head>
+<body>
+
+
+<div class="page">
+  <div class="topbar">
+    <div class="autosave">💾 Auto-saving locally</div>
+    <div>
+      <button onclick="resetDay()" class="danger">New Day / Reset</button>
+      <button onclick="exportPDF()">Export PDF</button>
+      <button onclick="toggleWeekly()" class="secondary">Weekly Summary</button>
+    </div>
+  </div>
+
+
+  <h1>📘 Trading Journal Pro</h1>
+
+
+  <div id="daily">
+
+
+  <div class="row">
+    <div><label>Date</label><input type="date" data-save></div>
+    <div>
+      <label>Session</label>
+      <div class="checks">
+        <label><input type="checkbox" data-save> Asia</label>
+        <label><input type="checkbox" data-save> London</label>
+        <label><input type="checkbox" data-save> New York</label>
+      </div>
+    </div>
+  </div>
+
+
+  <h2>🌍 Market Context</h2>
+  <label>Market Sentiment</label>
+  <div class="checks">
+    <label><input type="checkbox" data-save> Risk-On</label>
+    <label><input type="checkbox" data-save> Risk-Off</label>
+    <label><input type="checkbox" data-save> Neutral</label>
+  </div>
+
+
+Key News / Events
+
+  <textarea rows="2" data-save></textarea>
+
+
+Bias
+
+  <div class="checks">
+    <label><input type="checkbox" data-save> Bullish</label>
+    <label><input type="checkbox" data-save> Bearish</label>
+    <label><input type="checkbox" data-save> Neutral</label>
+  </div>
+
+
+  <div class="row">
+    <div><label>Max Trades</label><input type="number" data-save></div>
+    <div><label>Max Risk %</label><input type="number" step="0.1" data-save></div>
+  </div>
+
+
+  <h2>📊 Trade Log (Auto-R)</h2>
+  <table>
+    <tr><th>#</th><th>Asset</th><th>Entry</th><th>SL</th><th>TP</th><th>Result</th><th>R</th><th>Rules</th></tr>
+    <tbody id="trades"></tbody>
+  </table>
+
+
+  <h2>🧠 Psychology</h2>
+  <div class="checks">
+    <label><input type="checkbox" data-save> Calm</label>
+    <label><input type="checkbox" data-save> Fear</label>
+    <label><input type="checkbox" data-save> FOMO</label>
+    <label><input type="checkbox" data-save> Overconfident</label>
+  </div>
+  <textarea rows="2" placeholder="Emotion during trade" data-save></textarea>
+
+
+  <h2>📌 Lessons</h2>
+  <textarea rows="2" placeholder="Best trade" data-save></textarea>
+  <textarea rows="2" placeholder="Worst mistake" data-save></textarea>
+
+
+  <h2>🧾 End-of-Day</h2>
+  <div class="row">
+    <div><label>Total Trades</label><input id="totalTrades" readonly></div>
+    <div><label>Net R</label><input id="netR" readonly></div>
+  </div>
+
+
+  <div class="reminder">I trade my plan. I protect my capital.</div>
+  </div>
+
+
+  <div id="weekly" class="hidden">
+    <h2>📊 Weekly Summary</h2>
+    <p><strong>Total Days Traded:</strong> <span id="wDays">0</span></p>
+    <p><strong>Total Trades:</strong> <span id="wTrades">0</span></p>
+    <p><strong>Total R:</strong> <span id="wR">0</span></p>
+    <p><strong>Best Day R:</strong> <span id="wBest">0</span></p>
+    <p><strong>Worst Day R:</strong> <span id="wWorst">0</span></p>
+  </div>
+</div>
+
+
+<script>
+const inputs=document.querySelectorAll('[data-save]');
+inputs.forEach((el,i)=>{
+ const k='j_'+i;
+ if(el.type==='checkbox'){el.checked=localStorage.getItem(k)==='1';el.onchange=()=>localStorage.setItem(k,el.checked?'1':'0');}
+ else{el.value=localStorage.getItem(k)||'';el.oninput=()=>localStorage.setItem(k,el.value);} });
+
+const trades=document.getElementById('trades');
+for(let i=1;i<=3;i++){
+ trades.innerHTML+=`<tr>
+ <td>${i}</td>
+ <td><input></td>
+ <td><input class='entry'></td>
+ <td><input class='sl'></td>
+ <td><input class='tp'></td>
+ <td><input class='result'></td>
+ <td class='r'>0</td>
+ <td><input type='checkbox'></td>
+ </tr>`;
+}
+
+function calcR(){
+ let net=0,count=0;
+ document.querySelectorAll('#trades tr').forEach(r=>{
+  const e=r.querySelector('.entry').value;
+  const sl=r.querySelector('.sl').value;
+  const res=r.querySelector('.result').value;
+  if(e&&sl&&res){const risk=Math.abs(e-sl);const R=(res-e)/risk; r.querySelector('.r').innerText=R.toFixed(2); net+=R; count++;}
+ });
+ document.getElementById('netR').value=net.toFixed(2);
+ document.getElementById('totalTrades').value=count;
+}
+setInterval(calcR,1000);
+
+// === R-based Equity Curve ===
+const canvas=document.getElementById('equityCurve');
+const ctx=canvas.getContext('2d');
+let equity=[0];
+
+function drawEquity(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.beginPath();
+ ctx.moveTo(0,canvas.height/2);
+ const max=Math.max(...equity,1);
+ const min=Math.min(...equity,0);
+ equity.forEach((v,i)=>{
+  const x=(i/(equity.length-1||1))*canvas.width;
+  const y=canvas.height-((v-min)/(max-min||1))*canvas.height;
+  ctx.lineTo(x,y);
+ });
+ ctx.strokeStyle='#2563eb';
+ ctx.lineWidth=2;
+ ctx.stroke();
+}
+
+function updateEquity(){
+ let sum=0; equity=[0];
+ document.querySelectorAll('.r').forEach(el=>{
+  const v=parseFloat(el.innerText);
+  if(!isNaN(v)){sum+=v; equity.push(sum);} });
+ drawEquity();
+}
+setInterval(updateEquity,1500);
+
+function resetDay(){if(confirm('Clear today?')){localStorage.clear();location.reload();}}
+
+function toggleWeekly(){document.getElementById('daily').classList.toggle('hidden');document.getElementById('weekly').classList.toggle('hidden');}
+
+function exportPDF(){window.print();}
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
